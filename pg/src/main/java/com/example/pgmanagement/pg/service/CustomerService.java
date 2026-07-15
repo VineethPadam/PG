@@ -1,0 +1,47 @@
+package com.example.pgmanagement.pg.service;
+
+import com.example.pgmanagement.pg.dto.CustomerRequestDto;
+import com.example.pgmanagement.pg.dto.CustomerResponseDto;
+import com.example.pgmanagement.pg.enums.CustomerStatus;
+import org.springframework.data.domain.Page;
+
+/**
+ * Service interface for Customer Management operations.
+ */
+public interface CustomerService {
+
+    /**
+     * Create a new Customer profile and corresponding login account.
+     */
+    CustomerResponseDto createCustomer(CustomerRequestDto customerRequestDto);
+
+    /**
+     * Update an existing Customer profile and user credentials.
+     */
+    CustomerResponseDto updateCustomer(Long customerId, CustomerRequestDto customerRequestDto);
+
+    /**
+     * Get Customer details by ID.
+     */
+    CustomerResponseDto getCustomerById(Long customerId);
+
+    /**
+     * Retrieve paginated, sorted, and filtered list of Customers.
+     */
+    Page<CustomerResponseDto> getCustomers(CustomerStatus status,
+                                           String search,
+                                           int page,
+                                           int size,
+                                           String sortBy,
+                                           String sortDir);
+
+    /**
+     * Update only the status of a Customer (e.g. check out).
+     */
+    CustomerResponseDto updateCustomerStatus(Long customerId, CustomerStatus status);
+
+    /**
+     * Delete a Customer profile and their login account.
+     */
+    void deleteCustomer(Long customerId);
+}
