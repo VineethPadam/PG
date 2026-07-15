@@ -18,6 +18,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.pgmanagement.pg.dto.CustomerProfileResponseDto;
+import com.example.pgmanagement.pg.entity.Allocation;
+import com.example.pgmanagement.pg.enums.AllocationStatus;
+import com.example.pgmanagement.pg.repository.AllocationRepository;
 
 /**
  * Service implementation for Customer Management.
@@ -29,16 +33,19 @@ public class CustomerServiceImpl implements CustomerService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
+    private final AllocationRepository allocationRepository;
 
     // Constructor Injection
     public CustomerServiceImpl(CustomerRepository customerRepository,
                                UserRepository userRepository,
                                PasswordEncoder passwordEncoder,
-                               ModelMapper modelMapper) {
+                               ModelMapper modelMapper,
+                               AllocationRepository allocationRepository) {
         this.customerRepository = customerRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.modelMapper = modelMapper;
+        this.allocationRepository = allocationRepository;
     }
 
     @Override
@@ -186,6 +193,39 @@ public class CustomerServiceImpl implements CustomerService {
             dto.setUserId(customer.getUser().getUserId());
             dto.setUsername(customer.getUser().getUsername());
         }
+        return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomerProfileResponseDto getCustomerProfile(String username) {
+        Customer customer = customerRepository.findByUserUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer profile not found for user: " + username));
+
+        CustomerProfileResponseDto dto = new CustomerProfileResponseDto();
+        dto.setCustomerId(customer.getCustomerId());
+        dto.setFullName(customer.getFullName());
+        dto.setPhone(customer.getPhone());
+        dto.setEmail(customer.getEmail());
+        dto.setAddress(customer.getAddress());
+        dto.setJoinDate(customer.getJoinDate());
+        dto.setStatus(customer.getStatus());
+        if (customer.getUser() != null) {
+            dto.setUsername(customer.getUser().getUsername());
+        }
+
+        // Find active allocation to populate room info
+        allocationRepository.findByCustomerCustomerIdAndAllocationStatus(customer.getCustomerId(), AllocationStatus.ACTIVE)
+                .ifPresent(alloc -> {
+                    dto.setRoomId(alloc.getRoom().getRoomId());
+                    dto.setRoomNumber(alloc.getRoom().getRoomNumber());
+                    dto.setSharingType(alloc.getRoom().getSharingType());
+                    dto.setFloor(alloc.getRoom().getFloor());
+                    dto.setAgreedRent(alloc.getAgreedRent());
+                    dto.setDepositAmount(alloc.getDepositAmount());
+                    dto.setCheckInDate(alloc.getCheckInDate());
+                });
+
         return dto;
     }
 }

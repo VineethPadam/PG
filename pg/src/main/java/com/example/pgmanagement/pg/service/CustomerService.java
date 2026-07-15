@@ -44,4 +44,9 @@ public interface CustomerService {
      * Delete a Customer profile and their login account.
      */
     void deleteCustomer(Long customerId);
+
+    /**
+     * Get Customer profile details by user login username.
+     */
+    com.example.pgmanagement.pg.dto.CustomerProfileResponseDto getCustomerProfile(String username);
 }

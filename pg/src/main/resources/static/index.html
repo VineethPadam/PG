@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayEase - Premium PG Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app">
+
+        <!-- 1. LOGIN CONTAINER -->
+        <div id="login-container" class="glass-panel active">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fa-solid fa-hotel logo-icon"></i>
+                    <h1>StayEase</h1>
+                </div>
+                <p>Premium PG Management System</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Login</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+            <div class="login-footer">
+                <p>Default credentials:<br>Admin: <code>admin</code> / <code>admin123</code><br>Customer: <code>customer</code> / <code>customer123</code></p>
+            </div>
+        </div>
+
+        <!-- 2. ADMIN DASHBOARD -->
+        <div id="admin-dashboard" class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-hotel logo-icon"></i>
+                    <h2>StayEase</h2>
+                    <span class="role-badge">Admin</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-tab="admin-overview">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-rooms">
+                        <i class="fa-solid fa-door-open"></i>
+                        <span>Rooms</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-residents">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Residents</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-allocations">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Allocations</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-payments">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-complaints">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Complaints</span>
+                        <span class="badge badge-danger" id="complaints-count-badge" style="display:none;">0</span>
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <i class="fa-solid fa-circle-user avatar"></i>
+                        <div>
+                            <p class="user-name">Administrator</p>
+                            <p class="user-role">System Admin</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-logout logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <header class="content-header">
+                    <h1 id="admin-title">Overview</h1>
+                    <div class="header-actions">
+                        <span id="current-date"></span>
+                    </div>
+                </header>
+
+                <div class="content-body">
+                    <!-- Tab: Overview -->
+                    <section id="admin-overview" class="tab-content active">
+                        <div class="stats-grid">
+                            <div class="stat-card glass-panel">
+                                <div class="stat-icon icon-teal"><i class="fa-solid fa-door-open"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="stat-total-rooms">0</h3>
+                                    <p>Total Rooms</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel">
+                                <div class="stat-icon icon-indigo"><i class="fa-solid fa-bed"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="stat-occupancy-rate">0%</h3>
+                                    <p>Occupancy Rate</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel">
+                                <div class="stat-icon icon-orange"><i class="fa-solid fa-wallet"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="stat-pending-payments">0</h3>
+                                    <p>Pending Bills</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel">
+                                <div class="stat-icon icon-rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="stat-active-complaints">0</h3>
+                                    <p>Active Complaints</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid mt-6">
+                            <div class="grid-card glass-panel">
+                                <div class="card-header">
+                                    <h2>Recent Complaints</h2>
+                                    <button class="btn-text" onclick="switchAdminTab('admin-complaints')">View All</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Resident</th>
+                                                <th>Category</th>
+                                                <th>Description</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-complaints-tbody">
+                                            <tr><td colspan="4" class="text-center">Loading complaints...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="grid-card glass-panel">
+                                <div class="card-header">
+                                    <h2>Quick Actions</h2>
+                                </div>
+                                <div class="quick-actions-list">
+                                    <button class="btn btn-secondary" onclick="openAddRoomModal()">
+                                        <i class="fa-solid fa-plus"></i> Add New Room
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="openAddResidentModal()">
+                                        <i class="fa-solid fa-user-plus"></i> Register Resident
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="openAllocateRoomModal()">
+                                        <i class="fa-solid fa-key"></i> Allocate Room
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="openAddBillModal()">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i> Generate Rent Bill
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: Rooms -->
+                    <section id="admin-rooms" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="rooms-search" placeholder="Search room number..." oninput="fetchRooms()">
+                            </div>
+                            <div class="filter-group">
+                                <select id="rooms-filter-status" onchange="fetchRooms()">
+                                    <option value="">All Statuses</option>
+                                    <option value="AVAILABLE">Available</option>
+                                    <option value="OCCUPIED">Occupied</option>
+                                    <option value="MAINTENANCE">Maintenance</option>
+                                </select>
+                                <select id="rooms-filter-sharing" onchange="fetchRooms()">
+                                    <option value="">All Sharing Types</option>
+                                    <option value="SINGLE">Single Sharing</option>
+                                    <option value="DOUBLE">Double Sharing</option>
+                                    <option value="TRIPLE">Triple Sharing</option>
+                                    <option value="FOUR_SHARING">Four Sharing</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="openAddRoomModal()">
+                                    <i class="fa-solid fa-plus"></i> Add Room
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rooms-grid mt-4" id="rooms-grid-container">
+                            <!-- Room cards will load here -->
+                        </div>
+                    </section>
+
+                    <!-- Tab: Residents -->
+                    <section id="admin-residents" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="residents-search" placeholder="Search by name, email, phone..." oninput="fetchResidents()">
+                            </div>
+                            <div class="filter-group">
+                                <select id="residents-filter-status" onchange="fetchResidents()">
+                                    <option value="">All Statuses</option>
+                                    <option value="ACTIVE">Active (In PG)</option>
+                                    <option value="PENDING">Pending Room Allocation</option>
+                                    <option value="CHECKED_OUT">Checked Out</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="openAddResidentModal()">
+                                    <i class="fa-solid fa-user-plus"></i> Register Resident
+                                </button>
+                            </div>
+                        </div>
+                        <div class="glass-panel mt-4 p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Email</th>
+                                            <th>Address</th>
+                                            <th>Join Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="residents-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: Allocations -->
+                    <section id="admin-allocations" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="allocations-search" placeholder="Search resident name..." oninput="fetchAllocations()">
+                            </div>
+                            <div class="filter-group">
+                                <select id="allocations-filter-status" onchange="fetchAllocations()">
+                                    <option value="ACTIVE">Active Allocations</option>
+                                    <option value="CHECKED_OUT">Checkout History</option>
+                                    <option value="">All History</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="openAllocateRoomModal()">
+                                    <i class="fa-solid fa-key"></i> Allocate Room
+                                </button>
+                            </div>
+                        </div>
+                        <div class="glass-panel mt-4 p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Resident</th>
+                                            <th>Room</th>
+                                            <th>Check-In Date</th>
+                                            <th>Agreed Rent</th>
+                                            <th>Deposit</th>
+                                            <th>Status</th>
+                                            <th>Check-Out Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="allocations-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: Payments -->
+                    <section id="admin-payments" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="payments-search" placeholder="Search resident name..." oninput="fetchPayments()">
+                            </div>
+                            <div class="filter-group">
+                                <select id="payments-filter-status" onchange="fetchPayments()">
+                                    <option value="">All Statuses</option>
+                                    <option value="PENDING">Pending</option>
+                                    <option value="PAID">Paid</option>
+                                    <option value="OVERDUE">Overdue</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="openAddBillModal()">
+                                    <i class="fa-solid fa-plus"></i> Generate Rent Bill
+                                </button>
+                            </div>
+                        </div>
+                        <div class="glass-panel mt-4 p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Resident</th>
+                                            <th>Month/Year</th>
+                                            <th>Amount</th>
+                                            <th>Due Status</th>
+                                            <th>Payment Date</th>
+                                            <th>Method</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payments-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: Complaints -->
+                    <section id="admin-complaints" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="complaints-search" placeholder="Search details or resident..." oninput="fetchComplaints()">
+                            </div>
+                            <div class="filter-group">
+                                <select id="complaints-filter-status" onchange="fetchComplaints()">
+                                    <option value="">All Statuses</option>
+                                    <option value="PENDING">Pending</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                </select>
+                                <select id="complaints-filter-category" onchange="fetchComplaints()">
+                                    <option value="">All Categories</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Cleanliness">Cleanliness</option>
+                                    <option value="WiFi">WiFi / Internet</option>
+                                    <option value="Food">Food / Mess</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="glass-panel mt-4 p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Resident</th>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th>Lodge Date</th>
+                                            <th>Status</th>
+                                            <th>Resolution Details</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="complaints-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- 3. CUSTOMER DASHBOARD -->
+        <div id="customer-dashboard" class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-hotel logo-icon"></i>
+                    <h2>StayEase</h2>
+                    <span class="role-badge client-role">Resident</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-tab="customer-room">
+                        <i class="fa-solid fa-house-chimney"></i>
+                        <span>My Room</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="customer-payments">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Rent & Payments</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="customer-complaints">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Complaints Tracker</span>
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <i class="fa-solid fa-circle-user avatar"></i>
+                        <div>
+                            <p class="user-name" id="customer-profile-name">John Doe</p>
+                            <p class="user-role" id="customer-profile-username">customer</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-logout logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <header class="content-header">
+                    <h1 id="customer-title">My Room</h1>
+                    <div class="header-actions">
+                        <span id="customer-current-date"></span>
+                    </div>
+                </header>
+
+                <div class="content-body">
+                    <!-- Tab: My Room -->
+                    <section id="customer-room" class="tab-content active">
+                        <div class="profile-room-grid">
+                            <div class="detail-card glass-panel col-span-2">
+                                <h2>Allocation Summary</h2>
+                                <div class="room-details-main" id="my-room-details-container">
+                                    <div class="room-status-highlight unavailable">
+                                        <i class="fa-solid fa-hotel large-icon"></i>
+                                        <p>No Active Allocation</p>
+                                        <span>Please contact PG Administrator to allocate a room.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detail-card glass-panel">
+                                <h2>My Profile</h2>
+                                <div class="profile-info-list" id="my-profile-container">
+                                    <!-- Loaded dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: My Payments -->
+                    <section id="customer-payments" class="tab-content">
+                        <div class="glass-panel">
+                            <h2>My Rent Invoices</h2>
+                            <p class="text-secondary mt-1">Below is your monthly rent bills history. If you have paid the fee manually, please update the admin to mark it as PAID.</p>
+                            <div class="table-responsive mt-4">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice Month</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Payment Date</th>
+                                            <th>Payment Method</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="my-payments-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: My Complaints -->
+                    <section id="customer-complaints" class="tab-content">
+                        <div class="complaints-grid">
+                            <div class="glass-panel">
+                                <h2>File a Complaint</h2>
+                                <p class="text-secondary mt-1">Facing issues with amenities? Lodge a complaint, and our administrator will resolve it.</p>
+                                <form id="lodge-complaint-form" class="mt-4">
+                                    <div class="input-group">
+                                        <label for="complaint-category">Category</label>
+                                        <select id="complaint-category" required>
+                                            <option value="">Select Category</option>
+                                            <option value="Maintenance">Maintenance / Repairs</option>
+                                            <option value="Cleanliness">Cleanliness / Housekeeping</option>
+                                            <option value="WiFi">WiFi / Internet</option>
+                                            <option value="Food">Food / Mess</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="complaint-description">Issue Description</label>
+                                        <textarea id="complaint-description" rows="5" placeholder="Provide details about the issue..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-paper-plane"></i> Submit Complaint
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="glass-panel">
+                                <h2>My Complaint History</h2>
+                                <div class="table-responsive mt-4">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Description</th>
+                                                <th>Date Lodged</th>
+                                                <th>Status</th>
+                                                <th>Resolution Info</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="my-complaints-tbody">
+                                            <!-- Loaded dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- ─── MODALS ─── -->
+
+    <!-- Modal: Add/Edit Room -->
+    <div id="room-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="room-modal-title">Add Room</h2>
+                <button class="modal-close" onclick="closeModal('room-modal')">&times;</button>
+            </div>
+            <form id="room-form">
+                <input type="hidden" id="room-id-field">
+                <div class="input-group">
+                    <label for="room-number">Room Number</label>
+                    <input type="text" id="room-number" placeholder="e.g. 101, 203A" required>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="room-floor">Floor</label>
+                        <input type="number" id="room-floor" placeholder="e.g. 1" required min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="room-sharing">Sharing Type</label>
+                        <select id="room-sharing" required>
+                            <option value="SINGLE">Single Sharing</option>
+                            <option value="DOUBLE">Double Sharing</option>
+                            <option value="TRIPLE">Triple Sharing</option>
+                            <option value="FOUR_SHARING">Four Sharing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="room-beds">Total Beds in Room</label>
+                        <input type="number" id="room-beds" placeholder="e.g. 2" required min="1" max="10">
+                    </div>
+                    <div class="input-group">
+                        <label for="room-rent">Monthly Rent (per Bed)</label>
+                        <input type="number" id="room-rent" placeholder="e.g. 6000" required min="0">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="room-status">Room Status</label>
+                    <select id="room-status" required>
+                        <option value="AVAILABLE">Available</option>
+                        <option value="MAINTENANCE">Maintenance</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('room-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Resident -->
+    <div id="resident-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="resident-modal-title">Register Customer</h2>
+                <button class="modal-close" onclick="closeModal('resident-modal')">&times;</button>
+            </div>
+            <form id="resident-form">
+                <input type="hidden" id="resident-id-field">
+                <div class="input-group">
+                    <label for="resident-name">Full Name</label>
+                    <input type="text" id="resident-name" placeholder="Enter full name" required>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="resident-phone">Phone Number</label>
+                        <input type="text" id="resident-phone" placeholder="Enter phone" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="resident-email">Email Address</label>
+                        <input type="email" id="resident-email" placeholder="Enter email" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="resident-address">Permanent Address</label>
+                    <input type="text" id="resident-address" placeholder="Enter address">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="resident-joindate">Join Date</label>
+                        <input type="date" id="resident-joindate" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="resident-status">Customer Status</label>
+                        <select id="resident-status" required>
+                            <option value="PENDING">Pending Allocation</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="CHECKED_OUT">Checked Out</option>
+                        </select>
+                    </div>
+                </div>
+                <fieldset class="form-fieldset" id="login-fields-container">
+                    <legend>Login Account Credentials</legend>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="resident-username">Username</label>
+                            <input type="text" id="resident-username" placeholder="Login username" required autocomplete="username">
+                        </div>
+                        <div class="input-group">
+                            <label for="resident-password">Password</label>
+                            <input type="password" id="resident-password" placeholder="Login password" required autocomplete="new-password">
+                        </div>
+                    </div>
+                </fieldset>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('resident-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Resident</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Allocate Room -->
+    <div id="allocation-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Allocate Room</h2>
+                <button class="modal-close" onclick="closeModal('allocation-modal')">&times;</button>
+            </div>
+            <form id="allocation-form">
+                <div class="input-group">
+                    <label for="allocation-customer">Select Resident</label>
+                    <select id="allocation-customer" required>
+                        <option value="">Choose resident...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="allocation-room">Select Available Room</label>
+                    <select id="allocation-room" required>
+                        <option value="">Choose room...</option>
+                    </select>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="allocation-rent">Agreed Monthly Rent</label>
+                        <input type="number" id="allocation-rent" placeholder="Agreed rent amount" required min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="allocation-deposit">Security Deposit Paid</label>
+                        <input type="number" id="allocation-deposit" placeholder="Security deposit" required min="0">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="allocation-checkin">Check-In Date</label>
+                    <input type="date" id="allocation-checkin" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('allocation-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Allocate Bed</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Bill -->
+    <div id="bill-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Generate Rent Bill</h2>
+                <button class="modal-close" onclick="closeModal('bill-modal')">&times;</button>
+            </div>
+            <form id="bill-form">
+                <div class="input-group">
+                    <label for="bill-customer">Select Resident</label>
+                    <select id="bill-customer" required>
+                        <option value="">Choose resident...</option>
+                    </select>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="bill-month">Billing Month</label>
+                        <select id="bill-month" required>
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="bill-year">Billing Year</label>
+                        <input type="number" id="bill-year" placeholder="e.g. 2026" required min="2020">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="bill-amount">Rent Amount Due</label>
+                    <input type="number" id="bill-amount" placeholder="e.g. 6000" required min="0">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="bill-status">Initial Status</label>
+                        <select id="bill-status" required>
+                            <option value="PENDING">Pending (Unpaid)</option>
+                            <option value="PAID">Paid (Instantly)</option>
+                            <option value="OVERDUE">Overdue</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="bill-payment-fields" style="display: none;">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="bill-method">Payment Method</label>
+                            <select id="bill-method">
+                                <option value="CASH">Cash</option>
+                                <option value="UPI">UPI (GPay/PhonePe)</option>
+                                <option value="BANK_TRANSFER">Bank Transfer</option>
+                                <option value="CARD">Credit/Debit Card</option>
+                                <option value="CHEQUE">Cheque</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="bill-date">Payment Date</label>
+                            <input type="date" id="bill-date">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('bill-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate Bill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Update Payment (Mark Paid) -->
+    <div id="pay-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Record Payment Details</h2>
+                <button class="modal-close" onclick="closeModal('pay-modal')">&times;</button>
+            </div>
+            <form id="pay-form">
+                <input type="hidden" id="pay-id-field">
+                <div class="billing-summary p-3 mb-3 glass-panel">
+                    <p>Resident: <strong id="pay-resident-name">John Doe</strong></p>
+                    <p>Month/Year: <strong id="pay-bill-period">January 2026</strong></p>
+                    <p>Amount Due: <strong id="pay-bill-amount">Rs. 0</strong></p>
+                </div>
+                <div class="input-group">
+                    <label for="pay-method">Payment Method</label>
+                    <select id="pay-method" required>
+                        <option value="CASH">Cash</option>
+                        <option value="UPI">UPI (GPay/PhonePe)</option>
+                        <option value="BANK_TRANSFER">Bank Transfer</option>
+                        <option value="CARD">Credit/Debit Card</option>
+                        <option value="CHEQUE">Cheque</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="pay-date">Payment Date</label>
+                    <input type="date" id="pay-date" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('pay-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Mark Paid</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Resolve Complaint -->
+    <div id="resolve-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Resolve Complaint</h2>
+                <button class="modal-close" onclick="closeModal('resolve-modal')">&times;</button>
+            </div>
+            <form id="resolve-form">
+                <input type="hidden" id="resolve-id-field">
+                <div class="billing-summary p-3 mb-3 glass-panel">
+                    <p>Resident: <strong id="resolve-resident-name">John Doe</strong></p>
+                    <p>Category: <strong id="resolve-complaint-category">WiFi</strong></p>
+                    <p>Description: <span id="resolve-complaint-desc" class="text-secondary block mt-1 italic">WiFi not working in Room 101.</span></p>
+                </div>
+                <div class="input-group">
+                    <label for="resolve-notes">Resolution Notes</label>
+                    <textarea id="resolve-notes" rows="4" placeholder="Enter details of how it was resolved (e.g. router restarted, technician visited)..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('resolve-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Resolve & Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Page Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -2,12 +2,15 @@ package com.example.pgmanagement.pg.config;
 
 import com.example.pgmanagement.pg.entity.Customer;
 import com.example.pgmanagement.pg.entity.User;
+import com.example.pgmanagement.pg.enums.CustomerStatus;
 import com.example.pgmanagement.pg.repository.CustomerRepository;
 import com.example.pgmanagement.pg.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 
 /**
  * Seeds the database with default admin and customer accounts if they do not already exist.
@@ -54,6 +57,11 @@ public class DataInitializer implements CommandLineRunner {
 
             Customer customerEntity = new Customer();
             customerEntity.setFullName("John Doe");
+            customerEntity.setPhone("9876543210");
+            customerEntity.setEmail("customer@stayease.com");
+            customerEntity.setAddress("Room 101, StayEase PG");
+            customerEntity.setJoinDate(LocalDate.now());
+            customerEntity.setStatus(CustomerStatus.ACTIVE);
             customerEntity.setUser(savedUser);
             customerRepository.save(customerEntity);
 

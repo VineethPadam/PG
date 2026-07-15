@@ -54,6 +54,10 @@ public class SecurityConfig {
                         // Public endpoints — no authentication required
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Static frontend resources — allow without auth
+                        .requestMatchers("/", "/index.html", "/index.css", "/app.js",
+                                "/favicon.ico", "/**.png", "/**.jpg", "/**.svg").permitAll()
+
                         // Admin-only endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
