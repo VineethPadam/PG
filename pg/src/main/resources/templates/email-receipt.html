@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background-color: #10b981; color: white; padding: 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; }
+        .content h2 { color: #059669; margin-top: 0; }
+        .details-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .details-table th, .details-table td { padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        .details-table th { color: #6b7280; font-weight: normal; width: 40%; }
+        .details-table td { font-weight: 500; }
+        .footer { background-color: #f8fafc; padding: 20px; text-align: center; color: #64748b; font-size: 14px; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>StayEase PG</h1>
+        </div>
+        <div class="content">
+            <h2>Payment Successful!</h2>
+            <p>Hello <span th:text="${customerName}">Customer</span>,</p>
+            <p>We have received your rent payment for <strong><span th:text="${paymentMonth + ' ' + paymentYear}">Month Year</span></strong>.</p>
+            
+            <table class="details-table">
+                <tr>
+                    <th>Receipt Number</th>
+                    <td th:text="${receiptNumber}">RCT-001</td>
+                </tr>
+                <tr>
+                    <th>Billing Month</th>
+                    <td th:text="${paymentMonth + ' ' + paymentYear}">January 2023</td>
+                </tr>
+                <tr>
+                    <th>Amount Paid</th>
+                    <td th:text="${'Rs. ' + #numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')}">Rs. 5000.00</td>
+                </tr>
+            </table>
+            
+            <p>A PDF copy of your receipt is attached to this email for your records.</p>
+        </div>
+        <div class="footer">
+            <p>Thank you for your prompt payment.</p>
+            <p>StayEase PG Management</p>
+        </div>
+    </div>
+</body>
+</html>

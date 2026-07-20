@@ -3,8 +3,10 @@ package com.example.pgmanagement.pg.controller;
 import com.example.pgmanagement.pg.dto.AllocationRequestDto;
 import com.example.pgmanagement.pg.dto.AllocationResponseDto;
 import com.example.pgmanagement.pg.dto.ApiResponse;
+import com.example.pgmanagement.pg.dto.RoomResponseDto;
 import com.example.pgmanagement.pg.enums.AllocationStatus;
 import com.example.pgmanagement.pg.service.AllocationService;
+import com.example.pgmanagement.pg.service.RoundRobinService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -28,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AllocationController {
 
     private final AllocationService allocationService;
+    private final RoundRobinService roundRobinService;
 
-    public AllocationController(AllocationService allocationService) {
+    public AllocationController(AllocationService allocationService, RoundRobinService roundRobinService) {
         this.allocationService = allocationService;
+        this.roundRobinService = roundRobinService;
     }
 
     /**
@@ -87,6 +91,22 @@ public class AllocationController {
         );
         return ResponseEntity.ok(
                 ApiResponse.success("Allocations retrieved successfully", responsePage)
+        );
+    }
+
+    /**
+     * Suggest next available room using round-robin.
+     */
+    @GetMapping("/suggest-room")
+    public ResponseEntity<ApiResponse<RoomResponseDto>> suggestNextRoom() {
+        RoomResponseDto suggestedRoom = roundRobinService.suggestNextRoom();
+        if (suggestedRoom == null) {
+            return ResponseEntity.ok(
+                    ApiResponse.success("No rooms available for allocation", null)
+            );
+        }
+        return ResponseEntity.ok(
+                ApiResponse.success("Next room suggested successfully", suggestedRoom)
         );
     }
 }

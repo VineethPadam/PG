@@ -24,6 +24,7 @@ public class CustomerProfileResponseDto {
     private Double agreedRent;
     private Double depositAmount;
     private LocalDate checkInDate;
+    private String roomImageUrl;
 
     // Constructors
     public CustomerProfileResponseDto() {
@@ -148,5 +149,13 @@ public class CustomerProfileResponseDto {
 
     public void setCheckInDate(LocalDate checkInDate) {
         this.checkInDate = checkInDate;
+    }
+
+    public String getRoomImageUrl() {
+        return roomImageUrl;
+    }
+
+    public void setRoomImageUrl(String roomImageUrl) {
+        this.roomImageUrl = roomImageUrl;
     }
 }

@@ -1,5 +1,7 @@
 package com.example.pgmanagement.pg.service;
 
+import com.example.pgmanagement.pg.dto.CustomerProfileEditDto;
+import com.example.pgmanagement.pg.dto.CustomerProfileResponseDto;
 import com.example.pgmanagement.pg.dto.CustomerRequestDto;
 import com.example.pgmanagement.pg.dto.CustomerResponseDto;
 import com.example.pgmanagement.pg.enums.CustomerStatus;
@@ -48,5 +50,20 @@ public interface CustomerService {
     /**
      * Get Customer profile details by user login username.
      */
-    com.example.pgmanagement.pg.dto.CustomerProfileResponseDto getCustomerProfile(String username);
+    CustomerProfileResponseDto getCustomerProfile(String username);
+
+    /**
+     * Update user profile by login username.
+     */
+    CustomerResponseDto updateOwnProfile(String username, CustomerProfileEditDto profileEditDto);
+
+    /**
+     * Send a 6-digit OTP code to the customer's email.
+     */
+    void sendForgotPasswordOtp(String email, String appUrl);
+
+    /**
+     * Verify the OTP and reset the user's password.
+     */
+    void resetPasswordWithOtp(String email, String otp, String newPassword);
 }

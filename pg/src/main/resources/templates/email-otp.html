@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background-color: #14b8a6; color: white; padding: 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; text-align: center; }
+        .content h2 { color: #0d9488; margin-top: 0; text-align: left; }
+        .otp-code { display: inline-block; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #0d9488; background-color: #f0fdfa; padding: 15px 30px; border-radius: 8px; margin: 20px 0; border: 1px dashed #14b8a6; }
+        .footer { background-color: #f8fafc; padding: 20px; text-align: center; color: #64748b; font-size: 14px; border-top: 1px solid #e2e8f0; }
+        .btn { display: inline-block; background-color: #14b8a6; color: white !important; text-decoration: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+        .btn:hover { background-color: #0d9488; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>StayEase PG</h1>
+        </div>
+        <div class="content">
+            <h2 style="text-align: left;">Password Reset Request</h2>
+            <p style="text-align: left;">Hello <span th:text="${customerName}">Customer</span>,</p>
+            <p style="text-align: left;">We received a request to reset your password for your StayEase PG account. Use the OTP code below to complete the reset process. This OTP is valid for 10 minutes.</p>
+            
+            <div class="otp-code" th:text="${otp}">123456</div>
+            
+            <p style="text-align: left;">Alternatively, you can click the button below to directly reset your password:</p>
+            <a th:href="${resetLink}" class="btn">Reset Password</a>
+            
+            <p style="text-align: left; margin-top: 20px; font-size: 12px; color: #9ca3af;">If you did not request a password reset, please ignore this email or contact support if you have concerns.</p>
+        </div>
+        <div class="footer">
+            <p>StayEase PG Management</p>
+            <p>This is an automated email, please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,5 +1,6 @@
 package com.example.pgmanagement.pg.serviceImpl;
 
+import com.example.pgmanagement.pg.dto.CustomerProfileEditDto;
 import com.example.pgmanagement.pg.dto.CustomerRequestDto;
 import com.example.pgmanagement.pg.dto.CustomerResponseDto;
 import com.example.pgmanagement.pg.entity.Customer;
@@ -19,9 +20,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.pgmanagement.pg.dto.CustomerProfileResponseDto;
+import com.example.pgmanagement.pg.service.EmailService;
 import com.example.pgmanagement.pg.entity.Allocation;
 import com.example.pgmanagement.pg.enums.AllocationStatus;
 import com.example.pgmanagement.pg.repository.AllocationRepository;
+import com.example.pgmanagement.pg.repository.PaymentRepository;
+import com.example.pgmanagement.pg.repository.ComplaintRepository;
 
 /**
  * Service implementation for Customer Management.
@@ -34,18 +38,27 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final AllocationRepository allocationRepository;
+    private final PaymentRepository paymentRepository;
+    private final ComplaintRepository complaintRepository;
+    private final EmailService emailService;
 
     // Constructor Injection
     public CustomerServiceImpl(CustomerRepository customerRepository,
                                UserRepository userRepository,
                                PasswordEncoder passwordEncoder,
                                ModelMapper modelMapper,
-                               AllocationRepository allocationRepository) {
+                               AllocationRepository allocationRepository,
+                               PaymentRepository paymentRepository,
+                               ComplaintRepository complaintRepository,
+                               EmailService emailService) {
         this.customerRepository = customerRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.modelMapper = modelMapper;
         this.allocationRepository = allocationRepository;
+        this.paymentRepository = paymentRepository;
+        this.complaintRepository = complaintRepository;
+        this.emailService = emailService;
     }
 
     @Override
@@ -179,7 +192,25 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + customerId));
 
-        // Delete customer and associated User account (cascade manually to maintain integrity)
+        // Step 1: Delete all complaints by this customer
+        complaintRepository.deleteAll(
+            complaintRepository.findByCustomerCustomerId(customerId,
+                org.springframework.data.domain.Pageable.unpaged()).getContent()
+        );
+
+        // Step 2: Delete all payments by this customer
+        paymentRepository.deleteAll(
+            paymentRepository.findByCustomerCustomerId(customerId,
+                org.springframework.data.domain.Pageable.unpaged()).getContent()
+        );
+
+        // Step 3: Delete all allocations by this customer
+        allocationRepository.deleteAll(
+            allocationRepository.findByCustomerCustomerId(customerId,
+                org.springframework.data.domain.Pageable.unpaged()).getContent()
+        );
+
+        // Step 4: Delete customer and associated User account
         User user = customer.getUser();
         customerRepository.delete(customer);
         userRepository.delete(user);
@@ -224,8 +255,69 @@ public class CustomerServiceImpl implements CustomerService {
                     dto.setAgreedRent(alloc.getAgreedRent());
                     dto.setDepositAmount(alloc.getDepositAmount());
                     dto.setCheckInDate(alloc.getCheckInDate());
+                    dto.setRoomImageUrl(alloc.getRoom().getImageUrl());
                 });
 
         return dto;
+    }
+
+    @Override
+    @Transactional
+    public CustomerResponseDto updateOwnProfile(String username, CustomerProfileEditDto profileEditDto) {
+        Customer customer = customerRepository.findByUserUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer profile not found for user: " + username));
+
+        customer.setFullName(profileEditDto.getFullName());
+        customer.setPhone(profileEditDto.getPhone());
+        customer.setAddress(profileEditDto.getAddress());
+
+        Customer updatedCustomer = customerRepository.save(customer);
+        return convertToResponseDto(updatedCustomer);
+    }
+
+    @Override
+    @Transactional
+    public void sendForgotPasswordOtp(String email, String appUrl) {
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
+
+        User user = customer.getUser();
+        
+        // Generate a 6-digit random OTP code
+        String otp = String.format("%06d", new java.util.Random().nextInt(1000000));
+        
+        user.setResetOtp(otp);
+        user.setResetOtpExpiry(java.time.LocalDateTime.now().plusMinutes(10));
+        userRepository.save(user);
+
+        // Build the reset link
+        String resetLink = appUrl + "?email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8) + "&otp=" + otp;
+        
+        emailService.sendOtpEmail(email, customer.getFullName(), otp, resetLink);
+    }
+
+    @Override
+    @Transactional
+    public void resetPasswordWithOtp(String email, String otp, String newPassword) {
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with email: " + email));
+
+        User user = customer.getUser();
+
+        if (user.getResetOtp() == null || !user.getResetOtp().equals(otp)) {
+            throw new IllegalArgumentException("Invalid OTP code");
+        }
+
+        if (user.getResetOtpExpiry() == null || user.getResetOtpExpiry().isBefore(java.time.LocalDateTime.now())) {
+            throw new IllegalArgumentException("OTP code has expired");
+        }
+
+        // Hash and save new password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        
+        // Clear OTP fields
+        user.setResetOtp(null);
+        user.setResetOtpExpiry(null);
+        userRepository.save(user);
     }
 }

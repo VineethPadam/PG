@@ -33,6 +33,11 @@ public interface AllocationRepository extends JpaRepository<Allocation, Long> {
     Optional<Allocation> findByCustomerCustomerIdAndAllocationStatus(Long customerId, AllocationStatus status);
 
     /**
+     * Finds all allocations for a customer (any status) for cascading deletes.
+     */
+    Page<Allocation> findByCustomerCustomerId(Long customerId, Pageable pageable);
+
+    /**
      * Dynamic filtering, searching, and pagination of allocations.
      */
     @Query("SELECT a FROM Allocation a WHERE " +

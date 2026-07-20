@@ -11,6 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="landing.css">
 </head>
 <body>
     <!-- Toast Notifications -->
@@ -19,8 +20,118 @@
     <!-- MAIN APP WRAPPER -->
     <div id="app">
 
+        <!-- 0. PUBLIC LANDING PAGE -->
+        <div id="landing-container" class="landing-page active">
+            <!-- Navigation -->
+            <nav class="landing-nav glass-panel">
+                <div class="logo">
+                    <i class="fa-solid fa-hotel logo-icon"></i>
+                    <h1>StayEase</h1>
+                </div>
+                <div class="nav-links">
+                    <a href="#hero">Home</a>
+                    <a href="#about">About</a>
+                    <a href="#rooms">Rooms</a>
+                    <a href="#gallery">Gallery</a>
+                    <a href="#food">Food Menu</a>
+                </div>
+                <button class="btn btn-primary" onclick="showLogin()">Login to Dashboard</button>
+            </nav>
+
+            <!-- Hero Section -->
+            <header id="hero" class="hero-section">
+                <div class="hero-content">
+                    <h1 class="hero-title">Premium Living, Elevated.</h1>
+                    <p class="hero-subtitle">Experience the best PG accommodation with smart management, delicious meals, and modern amenities.</p>
+                    <div class="hero-actions">
+                        <a href="#rooms" class="btn btn-primary btn-lg">Explore Rooms</a>
+                        <a href="#about" class="btn btn-secondary btn-lg">Learn More</a>
+                    </div>
+                </div>
+                <div class="hero-image-wrapper">
+                    <!-- Dynamic Hero Image via JS -->
+                </div>
+            </header>
+
+            <!-- About/Info Section -->
+            <section id="about" class="landing-section">
+                <div class="section-header">
+                    <h2>Why Choose StayEase?</h2>
+                    <p>Designed for comfort, managed with tech.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card glass-panel">
+                        <i class="fa-solid fa-wifi feature-icon"></i>
+                        <h3>High-Speed WiFi</h3>
+                        <p>Stay connected with 24/7 unlimited premium internet access.</p>
+                    </div>
+                    <div class="feature-card glass-panel">
+                        <i class="fa-solid fa-utensils feature-icon"></i>
+                        <h3>Hygienic Meals</h3>
+                        <p>Enjoy 4 delicious, freshly prepared meals every single day.</p>
+                    </div>
+                    <div class="feature-card glass-panel">
+                        <i class="fa-solid fa-broom feature-icon"></i>
+                        <h3>Daily Housekeeping</h3>
+                        <p>Professional cleaning services for rooms and common areas.</p>
+                    </div>
+                    <div class="feature-card glass-panel">
+                        <i class="fa-solid fa-shield-halved feature-icon"></i>
+                        <h3>24/7 Security</h3>
+                        <p>CCTV surveillance and secure biometric access.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rooms Section -->
+            <section id="rooms" class="landing-section bg-alt">
+                <div class="section-header">
+                    <h2>Our Rooms</h2>
+                    <p>Find the perfect space that suits your needs.</p>
+                </div>
+                <div class="rooms-carousel" id="landing-rooms-container">
+                    <!-- Loaded dynamically -->
+                    <p class="text-center">Loading rooms...</p>
+                </div>
+            </section>
+
+            <!-- Gallery Section -->
+            <section id="gallery" class="landing-section">
+                <div class="section-header">
+                    <h2>Gallery</h2>
+                    <p>Take a tour of our premium facilities.</p>
+                </div>
+                <div class="gallery-grid" id="landing-gallery-container">
+                    <!-- Loaded dynamically -->
+                    <p class="text-center">Loading gallery...</p>
+                </div>
+            </section>
+
+            <!-- Food Menu Section -->
+            <section id="food" class="landing-section bg-alt">
+                <div class="section-header">
+                    <h2>Today's Menu</h2>
+                    <p>What's cooking today in the StayEase kitchen?</p>
+                </div>
+                <div class="food-todays-grid" id="landing-food-container">
+                    <!-- Loaded dynamically -->
+                    <p class="text-center">Loading today's menu...</p>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="landing-footer glass-panel">
+                <div class="footer-content" id="landing-footer-info">
+                    <!-- Loaded dynamically (PG info) -->
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 StayEase Premium PG. All rights reserved.</p>
+                </div>
+            </footer>
+        </div>
+
         <!-- 1. LOGIN CONTAINER -->
-        <div id="login-container" class="glass-panel active">
+        <div id="login-container" class="glass-panel" style="display: none;">
             <div class="login-header">
                 <div class="logo">
                     <i class="fa-solid fa-hotel logo-icon"></i>
@@ -37,7 +148,10 @@
                     </div>
                 </div>
                 <div class="input-group">
-                    <label for="password">Password</label>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="password">Password</label>
+                        <a href="#" onclick="openForgotPasswordModal(event)" class="forgot-password-link" style="font-size: 0.75rem; color: var(--color-secondary); text-decoration: none; transition: color var(--transition-fast);">Forgot Password?</a>
+                    </div>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
                         <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
@@ -48,6 +162,10 @@
                     <i class="fa-solid fa-arrow-right-to-bracket"></i>
                 </button>
             </form>
+            <button type="button" class="btn btn-secondary btn-block" onclick="showLandingPage()" style="margin-top: 10px;">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Home</span>
+            </button>
             <div class="login-footer">
                 <p>Default credentials:<br>Admin: <code>admin</code> / <code>admin123</code><br>Customer: <code>customer</code> / <code>customer123</code></p>
             </div>
@@ -87,6 +205,14 @@
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span>Complaints</span>
                         <span class="badge badge-danger" id="complaints-count-badge" style="display:none;">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-food">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>Food Menu</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="admin-images">
+                        <i class="fa-solid fa-images"></i>
+                        <span>Gallery & Images</span>
                     </a>
                 </nav>
                 <div class="sidebar-footer">
@@ -391,6 +517,51 @@
                             </div>
                         </div>
                     </section>
+
+                    <!-- Tab: Food Menu (Admin) -->
+                    <section id="admin-food" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <h2 style="margin: 0; font-family: var(--font-display);">Weekly Food Menu</h2>
+                            <div class="filter-group">
+                                <button class="btn btn-primary" onclick="openAddFoodModal()">
+                                    <i class="fa-solid fa-plus"></i> Add/Edit Menu Item
+                                </button>
+                            </div>
+                        </div>
+                        <div class="glass-panel mt-4 p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Day</th>
+                                            <th>Meal Type</th>
+                                            <th>Items</th>
+                                            <th>Last Updated</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-food-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab: Gallery & Images (Admin) -->
+                    <section id="admin-images" class="tab-content">
+                        <div class="action-bar glass-panel">
+                            <h2 style="margin: 0; font-family: var(--font-display);">PG Gallery Management</h2>
+                            <div class="filter-group">
+                                <button class="btn btn-primary" onclick="openAddImageModal()">
+                                    <i class="fa-solid fa-upload"></i> Upload Image
+                                </button>
+                            </div>
+                        </div>
+                        <div class="rooms-grid mt-4" id="admin-gallery-grid">
+                            <!-- Image cards will load here -->
+                        </div>
+                    </section>
                 </div>
             </main>
         </div>
@@ -416,6 +587,10 @@
                     <a href="#" class="nav-item" data-tab="customer-complaints">
                         <i class="fa-solid fa-circle-question"></i>
                         <span>Complaints Tracker</span>
+                    </a>
+                    <a href="#" class="nav-item" data-tab="customer-food">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>Food Menu</span>
                     </a>
                 </nav>
                 <div class="sidebar-footer">
@@ -539,6 +714,28 @@
                             </div>
                         </div>
                     </section>
+
+                    <!-- Tab: Food Menu (Customer) -->
+                    <section id="customer-food" class="tab-content">
+                        <div class="glass-panel">
+                            <h2>Weekly Food Menu</h2>
+                            <p class="text-secondary mt-1">Check out the menu for the week below.</p>
+                            <div class="table-responsive mt-4">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Day</th>
+                                            <th>Meal Type</th>
+                                            <th>Items</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customer-food-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </main>
         </div>
@@ -546,6 +743,112 @@
     </div>
 
     <!-- ─── MODALS ─── -->
+
+    <!-- Modal: Food Menu Add/Edit -->
+    <div id="food-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Add/Edit Menu Item</h2>
+                <button class="modal-close" onclick="closeModal('food-modal')">&times;</button>
+            </div>
+            <form id="food-form">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="food-day">Day of Week</label>
+                        <select id="food-day" required>
+                            <option value="MONDAY">Monday</option>
+                            <option value="TUESDAY">Tuesday</option>
+                            <option value="WEDNESDAY">Wednesday</option>
+                            <option value="THURSDAY">Thursday</option>
+                            <option value="FRIDAY">Friday</option>
+                            <option value="SATURDAY">Saturday</option>
+                            <option value="SUNDAY">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="food-meal">Meal Type</label>
+                        <select id="food-meal" required>
+                            <option value="BREAKFAST">Breakfast</option>
+                            <option value="LUNCH">Lunch</option>
+                            <option value="SNACKS">Snacks</option>
+                            <option value="DINNER">Dinner</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="food-items">Items (e.g. Idli, Dosa, Chutney)</label>
+                    <textarea id="food-items" rows="3" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('food-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Image Upload -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Upload Image</h2>
+                <button class="modal-close" onclick="closeModal('image-modal')">&times;</button>
+            </div>
+            <form id="image-form">
+                <div class="input-group">
+                    <label for="image-type">Image Type</label>
+                    <select id="image-type" required>
+                        <option value="PG_EXTERIOR">PG Exterior</option>
+                        <option value="PG_COMMON_AREA">PG Common Area</option>
+                        <option value="PG_AMENITY">PG Amenity</option>
+                        <option value="ROOM">Room Image (Link to Room)</option>
+                    </select>
+                </div>
+                <div class="input-group" id="image-room-select-group" style="display: none;">
+                    <label for="image-room-id">Select Room (Optional)</label>
+                    <select id="image-room-id">
+                        <option value="">No specific room</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="image-file">Select Image File</label>
+                    <input type="file" id="image-file" accept="image/*" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('image-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Profile -->
+    <div id="edit-profile-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Edit My Profile</h2>
+                <button class="modal-close" onclick="closeModal('edit-profile-modal')">&times;</button>
+            </div>
+            <form id="edit-profile-form">
+                <div class="input-group">
+                    <label for="edit-profile-name">Full Name</label>
+                    <input type="text" id="edit-profile-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-profile-phone">Phone Number</label>
+                    <input type="text" id="edit-profile-phone" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-profile-address">Address</label>
+                    <input type="text" id="edit-profile-address">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-profile-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Modal: Add/Edit Room -->
     <div id="room-modal" class="modal">
@@ -635,7 +938,6 @@
                     <div class="input-group">
                         <label for="resident-status">Customer Status</label>
                         <select id="resident-status" required>
-                            <option value="PENDING">Pending Allocation</option>
                             <option value="ACTIVE">Active</option>
                             <option value="CHECKED_OUT">Checked Out</option>
                         </select>
@@ -838,6 +1140,69 @@
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('resolve-modal')">Cancel</button>
                     <button type="submit" class="btn btn-primary">Resolve & Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Forgot Password / Reset Password -->
+    <div id="forgot-password-modal" class="modal">
+        <div class="modal-content glass-panel" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2 id="forgot-password-title">Reset Password</h2>
+                <button class="modal-close" onclick="closeForgotPasswordModal()">&times;</button>
+            </div>
+            
+            <!-- Step 1: Request OTP -->
+            <form id="forgot-password-step1-form">
+                <p class="text-secondary mb-3" style="font-size: 0.9rem; line-height: 1.4;">Enter your registered email address to receive a 6-digit OTP code to reset your password.</p>
+                <div class="input-group">
+                    <label for="forgot-email">Registered Email</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" id="forgot-email" placeholder="Enter email" required>
+                    </div>
+                </div>
+                <div class="modal-actions" style="margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeForgotPasswordModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-send-otp">Send OTP</button>
+                </div>
+            </form>
+
+            <!-- Step 2: Enter OTP & New Password -->
+            <form id="forgot-password-step2-form" style="display: none;">
+                <p class="text-secondary mb-3" style="font-size: 0.9rem; line-height: 1.4;">An OTP code has been sent. Enter it along with your new password below.</p>
+                <div class="input-group">
+                    <label for="reset-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" id="reset-email" readonly style="background: rgba(255,255,255,0.05); cursor: not-allowed; opacity: 0.7;">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="reset-otp">OTP Code</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key input-icon"></i>
+                        <input type="text" id="reset-otp" placeholder="Enter 6-digit OTP" required maxlength="6" pattern="\d{6}">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="reset-password">New Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="reset-password" placeholder="Enter new password" required minlength="6">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="reset-password-confirm">Confirm New Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="reset-password-confirm" placeholder="Confirm new password" required minlength="6">
+                    </div>
+                </div>
+                <div class="modal-actions" style="margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="showForgotPasswordStep1()">Back</button>
+                    <button type="submit" class="btn btn-primary" id="btn-reset-pass">Reset Password</button>
                 </div>
             </form>
         </div>

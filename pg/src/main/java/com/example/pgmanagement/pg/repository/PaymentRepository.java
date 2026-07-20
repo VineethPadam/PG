@@ -20,9 +20,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     Page<Payment> findByCustomerCustomerId(Long customerId, Pageable pageable);
 
     /**
-     * Find payment for a specific customer, month and year to prevent duplicate rent bills.
+     * Find the first payment for a specific customer, month and year to prevent duplicate rent bills without NonUniqueResultException.
      */
-    Optional<Payment> findByCustomerCustomerIdAndPaymentMonthAndPaymentYear(Long customerId, String paymentMonth, Integer paymentYear);
+    Optional<Payment> findFirstByCustomerCustomerIdAndPaymentMonthAndPaymentYear(Long customerId, String paymentMonth, Integer paymentYear);
 
     /**
      * Dynamic filtering, searching, and pagination of payments.

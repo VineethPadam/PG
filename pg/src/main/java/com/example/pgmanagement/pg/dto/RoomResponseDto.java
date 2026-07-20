@@ -18,13 +18,14 @@ public class RoomResponseDto {
     private RoomStatus status;
     private Integer occupiedBeds;
     private Integer availableBeds;
+    private String imageUrl;
 
     // ───────────────────────── Constructors ─────────────────────────
 
     public RoomResponseDto() {
     }
 
-    public RoomResponseDto(Long roomId, String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status, Integer occupiedBeds, Integer availableBeds) {
+    public RoomResponseDto(Long roomId, String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status, Integer occupiedBeds, Integer availableBeds, String imageUrl) {
         this.roomId = roomId;
         this.roomNumber = roomNumber;
         this.floor = floor;
@@ -34,6 +35,7 @@ public class RoomResponseDto {
         this.status = status;
         this.occupiedBeds = occupiedBeds;
         this.availableBeds = availableBeds;
+        this.imageUrl = imageUrl;
     }
 
     // ───────────────────────── Getters & Setters ─────────────────────────
@@ -108,6 +110,14 @@ public class RoomResponseDto {
 
     public void setAvailableBeds(Integer availableBeds) {
         this.availableBeds = availableBeds;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     // ───────────────────────── toString ─────────────────────────

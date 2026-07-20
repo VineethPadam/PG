@@ -28,6 +28,11 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     boolean existsByEmail(String email);
 
     /**
+     * Find customer by email.
+     */
+    Optional<Customer> findByEmail(String email);
+
+    /**
      * Dynamic filtering, searching, and pagination of customers.
      * Searches by fullName, email, or phone.
      */

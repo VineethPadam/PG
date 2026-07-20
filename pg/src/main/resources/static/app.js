@@ -38,6 +38,13 @@ async function apiRequest(url, options = {}) {
         const data = await response.json();
         
         if (!response.ok) {
+            // If validation failed, build a human-readable message from field errors
+            if (data.message === 'Validation failed' && data.data && typeof data.data === 'object') {
+                const fieldErrors = Object.entries(data.data)
+                    .map(([field, msg]) => `${field}: ${msg}`)
+                    .join('; ');
+                throw new Error(`Validation failed — ${fieldErrors}`);
+            }
             throw new Error(data.message || 'Something went wrong');
         }
         
@@ -124,6 +131,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 });
 
 function logout() {
+    // This function is overridden later in the file to show the landing page.
+    // The override is defined at the bottom of this file.
     state.token = null;
     state.role = null;
     state.username = null;
@@ -133,9 +142,10 @@ function logout() {
     localStorage.removeItem('stay_ease_username');
 
     // Toggle views
-    document.getElementById('login-container').classList.add('active');
     document.getElementById('admin-dashboard').classList.remove('active');
     document.getElementById('customer-dashboard').classList.remove('active');
+    document.getElementById('login-container').style.display = 'none';
+    showLandingPage();
 }
 
 // Attach logout to all logout buttons
@@ -205,10 +215,14 @@ function switchCustomerTab(tabId) {
     if (tabId === 'customer-room') fetchCustomerProfileAndRoom();
     else if (tabId === 'customer-payments') fetchMyPayments();
     else if (tabId === 'customer-complaints') fetchMyComplaints();
+    else if (tabId === 'customer-food') fetchCustomerFood();
 }
 
 // Initialize Dashboards depending on role
 async function initDashboard() {
+    // Scroll to top of page on login
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
     // Update date displays
     const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     const dateStr = new Date().toLocaleDateString('en-US', dateOptions);
@@ -216,12 +230,20 @@ async function initDashboard() {
     document.getElementById('customer-current-date').innerText = dateStr;
 
     if (state.role === 'ADMIN') {
+        // Hide landing + login, show admin
+        document.getElementById('landing-container').style.display = 'none';
+        document.getElementById('landing-container').classList.remove('active');
+        document.getElementById('login-container').style.display = 'none';
         document.getElementById('login-container').classList.remove('active');
         document.getElementById('admin-dashboard').classList.add('active');
         document.getElementById('customer-dashboard').classList.remove('active');
         
         switchAdminTab('admin-overview');
     } else if (state.role === 'CUSTOMER') {
+        // Hide landing + login, show customer
+        document.getElementById('landing-container').style.display = 'none';
+        document.getElementById('landing-container').classList.remove('active');
+        document.getElementById('login-container').style.display = 'none';
         document.getElementById('login-container').classList.remove('active');
         document.getElementById('admin-dashboard').classList.remove('active');
         document.getElementById('customer-dashboard').classList.add('active');
@@ -826,6 +848,15 @@ async function openAddBillModal() {
 
 document.getElementById('bill-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    let originalText = '';
+    if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+        originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+    }
+
     const customerId = parseInt(document.getElementById('bill-customer').value);
     const paymentMonth = document.getElementById('bill-month').value;
     const paymentYear = parseInt(document.getElementById('bill-year').value);
@@ -849,6 +880,11 @@ document.getElementById('bill-form').addEventListener('submit', async (e) => {
         fetchPayments();
     } catch (error) {
         showToast(error.message || 'Failed to generate rent bill. A bill might already exist for this month.', 'danger');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
     }
 });
 
@@ -866,6 +902,15 @@ function openMarkPaidModal(id, name, month, year, amount) {
 
 document.getElementById('pay-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    let originalText = '';
+    if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+        originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+    }
+
     const id = document.getElementById('pay-id-field').value;
     const method = document.getElementById('pay-method').value;
     const date = document.getElementById('pay-date').value;
@@ -879,6 +924,11 @@ document.getElementById('pay-form').addEventListener('submit', async (e) => {
         fetchPayments();
     } catch (error) {
         showToast(error.message || 'Failed to update payment status', 'danger');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
     }
 });
 
@@ -1042,7 +1092,11 @@ async function fetchCustomerProfileAndRoom() {
         // Render Room Allocation card
         const roomContainer = document.getElementById('my-room-details-container');
         if (customer.roomId) {
+            const roomImgUrl = customer.roomImageUrl || '/images/room-single.png';
             roomContainer.innerHTML = `
+                <div class="room-photo-wrapper mb-4" style="width: 100%; height: 200px; border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
+                    <img src="${roomImgUrl}" alt="Room ${escapeHtml(customer.roomNumber)}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
                 <div class="room-status-highlight allocated">
                     <i class="fa-solid fa-bed large-icon"></i>
                     <p>Allocated Room ${escapeHtml(customer.roomNumber)}</p>
@@ -1254,8 +1308,723 @@ document.addEventListener('DOMContentLoaded', () => {
     setupNavigation();
     
     if (state.token) {
+        document.getElementById('landing-container').classList.remove('active');
+        document.getElementById('landing-container').style.display = 'none';
         initDashboard();
     } else {
-        logout();
+        showLandingPage();
+    }
+});
+
+function showLogin() {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById('landing-container').classList.remove('active');
+    document.getElementById('landing-container').style.display = 'none';
+    
+    document.getElementById('login-container').style.display = 'flex';
+    setTimeout(() => {
+        document.getElementById('login-container').classList.add('active');
+    }, 10);
+}
+
+function showLandingPage() {
+    document.getElementById('login-container').classList.remove('active');
+    document.getElementById('login-container').style.display = 'none';
+    document.getElementById('admin-dashboard').classList.remove('active');
+    document.getElementById('customer-dashboard').classList.remove('active');
+    
+    document.getElementById('landing-container').style.display = 'flex';
+    setTimeout(() => {
+        document.getElementById('landing-container').classList.add('active');
+    }, 10);
+    
+    loadLandingData();
+}
+
+// logout is defined at the top of this file; the definition below is the canonical one.
+// (The earlier definition in the file calls showLandingPage for the landing page flow.)
+
+// ─────────────────────────────────────────────────────────────────────────
+// NEW FEATURES: LANDING PAGE
+// ─────────────────────────────────────────────────────────────────────────
+async function loadLandingData() {
+    // Default images bundled in static/images/
+    const defaultImages = {
+        hero: '/images/pg-exterior.png',
+        room: '/images/room-single.png',
+        gallery: [
+            { url: '/images/pg-exterior.png', type: 'EXTERIOR' },
+            { url: '/images/room-single.png', type: 'ROOM' },
+            { url: '/images/pg-common-area.png', type: 'COMMON AREA' },
+            { url: '/images/pg-dining.png', type: 'DINING' }
+        ]
+    };
+
+    try {
+        // PG Info
+        const infoRes = await fetch('/api/public/pg-info');
+        if (infoRes.ok) {
+            const infoData = await infoRes.json();
+            if (infoData.success) {
+                const info = infoData.data;
+                document.getElementById('landing-footer-info').innerHTML = `
+                    <h3>${info.name}</h3>
+                    <p>${info.description}</p>
+                    <p><i class="fa-solid fa-location-dot"></i> ${info.address}</p>
+                    <p><i class="fa-solid fa-phone"></i> ${info.contact} | <i class="fa-solid fa-envelope"></i> ${info.email}</p>
+                `;
+            }
+        }
+
+        // Rooms Summary
+        const roomsRes = await fetch('/api/public/rooms/summary');
+        if (roomsRes.ok) {
+            const roomsData = await roomsRes.json();
+            if (roomsData.success) {
+                const container = document.getElementById('landing-rooms-container');
+                container.innerHTML = '';
+                if (roomsData.data.length === 0) {
+                    container.innerHTML = '<p class="text-center w-full">No rooms available currently.</p>';
+                } else {
+                    roomsData.data.slice(0, 3).forEach(room => { // Show top 3
+                        const imgUrl = room.imageUrl || defaultImages.room;
+                        container.innerHTML += `
+                            <div class="room-card glass-panel">
+                                <img src="${imgUrl}" alt="Room ${room.roomNumber}" class="room-img">
+                                <div class="room-info">
+                                    <div class="header">
+                                        <h3>Room ${room.roomNumber}</h3>
+                                        <div class="room-price">₹${room.rentPerBed}<span>/mo</span></div>
+                                    </div>
+                                    <p class="text-secondary"><i class="fa-solid fa-users"></i> ${room.sharingType.replace('_', ' ')}</p>
+                                    <p class="text-secondary"><i class="fa-solid fa-bed"></i> ${room.availableBeds} beds available</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            }
+        }
+
+        // Gallery — use uploaded images if available, otherwise use bundled defaults
+        const galleryRes = await fetch('/api/public/gallery');
+        let galleryImages = [];
+        if (galleryRes.ok) {
+            const galleryData = await galleryRes.json();
+            if (galleryData.success && galleryData.data.length > 0) {
+                galleryImages = galleryData.data;
+            }
+        }
+
+        // Set Hero Image
+        const heroWrapper = document.querySelector('.hero-image-wrapper');
+        if (galleryImages.length > 0) {
+            const exterior = galleryImages.find(img => img.imageType === 'PG_EXTERIOR' || img.imageType === 'EXTERIOR');
+            if (exterior) {
+                heroWrapper.innerHTML = `<img src="${exterior.imageUrl}" alt="StayEase Exterior">`;
+            } else {
+                heroWrapper.innerHTML = `<img src="${galleryImages[0].imageUrl}" alt="StayEase">`;
+            }
+        } else {
+            heroWrapper.innerHTML = `<img src="${defaultImages.hero}" alt="StayEase PG">`;
+        }
+
+        // Gallery grid
+        const galleryContainer = document.getElementById('landing-gallery-container');
+        galleryContainer.innerHTML = '';
+        if (galleryImages.length > 0) {
+            galleryImages.forEach(img => {
+                galleryContainer.innerHTML += `
+                    <div class="gallery-item">
+                        <img src="${img.imageUrl}" alt="${img.imageType}">
+                        <div class="gallery-overlay">
+                            <span class="gallery-title">${img.imageType.replace(/_/g, ' ')}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            // Show bundled default images
+            defaultImages.gallery.forEach(img => {
+                galleryContainer.innerHTML += `
+                    <div class="gallery-item">
+                        <img src="${img.url}" alt="${img.type}">
+                        <div class="gallery-overlay">
+                            <span class="gallery-title">${img.type}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Food Menu
+        const foodRes = await fetch('/api/public/food-menu/today');
+        if (foodRes.ok) {
+            const foodData = await foodRes.json();
+            if (foodData.success) {
+                const container = document.getElementById('landing-food-container');
+                container.innerHTML = '';
+                if (foodData.data.length === 0) {
+                    container.innerHTML = '<p class="text-center w-full">Menu not updated for today.</p>';
+                } else {
+                    const meals = { 'BREAKFAST': 'coffee', 'LUNCH': 'bowl-rice', 'SNACKS': 'cookie', 'DINNER': 'burger' };
+                    foodData.data.forEach(item => {
+                        container.innerHTML += `
+                            <div class="food-card glass-panel ${item.mealType.toLowerCase()}">
+                                <i class="fa-solid fa-${meals[item.mealType] || 'utensils'} meal-icon"></i>
+                                <h3 class="meal-type">${item.mealType}</h3>
+                                <p class="meal-items text-secondary">${escapeHtml(item.items)}</p>
+                            </div>
+                        `;
+                    });
+                }
+            }
+        }
+    } catch (e) {
+        console.error("Error loading landing data:", e);
+        // Even on error, show default gallery images
+        const heroWrapper = document.querySelector('.hero-image-wrapper');
+        if (heroWrapper) {
+            heroWrapper.innerHTML = `<img src="${defaultImages.hero}" alt="StayEase PG">`;
+        }
+        const galleryContainer = document.getElementById('landing-gallery-container');
+        if (galleryContainer) {
+            galleryContainer.innerHTML = '';
+            defaultImages.gallery.forEach(img => {
+                galleryContainer.innerHTML += `
+                    <div class="gallery-item">
+                        <img src="${img.url}" alt="${img.type}">
+                        <div class="gallery-overlay">
+                            <span class="gallery-title">${img.type}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// NEW FEATURES: FOOD MENU MANAGEMENT
+// ─────────────────────────────────────────────────────────────────────────
+
+// Admin Food
+async function fetchAdminFood() {
+    try {
+        const res = await apiRequest('/api/admin/food-menu');
+        const tbody = document.getElementById('admin-food-tbody');
+        tbody.innerHTML = '';
+        if (res.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No menu items found.</td></tr>';
+            return;
+        }
+        res.data.forEach(item => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${item.dayOfWeek}</strong></td>
+                    <td><span class="badge badge-info">${item.mealType}</span></td>
+                    <td>${escapeHtml(item.items)}</td>
+                    <td>${item.updatedAt}</td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="openAddFoodModal('${item.dayOfWeek}', '${item.mealType}', '${escapeJs(item.items)}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteFoodMenu(${item.menuItemId})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+function openAddFoodModal(day = 'MONDAY', meal = 'BREAKFAST', items = '') {
+    document.getElementById('food-day').value = day;
+    document.getElementById('food-meal').value = meal;
+    document.getElementById('food-items').value = items;
+    openModal('food-modal');
+}
+
+document.getElementById('food-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        dayOfWeek: document.getElementById('food-day').value,
+        mealType: document.getElementById('food-meal').value,
+        items: document.getElementById('food-items').value
+    };
+    try {
+        await apiRequest('/api/admin/food-menu', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Menu updated successfully!', 'success');
+        closeModal('food-modal');
+        fetchAdminFood();
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+});
+
+async function deleteFoodMenu(id) {
+    if (!confirm("Are you sure you want to delete this menu item?")) return;
+    try {
+        await apiRequest(`/api/admin/food-menu/${id}`, { method: 'DELETE' });
+        showToast("Deleted successfully", 'success');
+        fetchAdminFood();
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+}
+
+// Customer Food
+async function fetchCustomerFood() {
+    try {
+        const res = await apiRequest('/api/customer/food-menu');
+        const tbody = document.getElementById('customer-food-tbody');
+        tbody.innerHTML = '';
+        if (res.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center">No menu items found.</td></tr>';
+            return;
+        }
+        res.data.forEach(item => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${item.dayOfWeek}</strong></td>
+                    <td><span class="badge badge-info">${item.mealType}</span></td>
+                    <td>${escapeHtml(item.items)}</td>
+                </tr>
+            `;
+        });
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// NEW FEATURES: GALLERY MANAGEMENT
+// ─────────────────────────────────────────────────────────────────────────
+
+async function fetchAdminGallery() {
+    try {
+        const res = await apiRequest('/api/admin/images/pg');
+        const grid = document.getElementById('admin-gallery-grid');
+        grid.innerHTML = '';
+        if (res.data.length === 0) {
+            grid.innerHTML = '<p class="text-center w-full">No images uploaded yet.</p>';
+            return;
+        }
+        res.data.forEach(img => {
+            grid.innerHTML += `
+                <div class="room-card glass-panel" style="position: relative;">
+                    <img src="${img.imageUrl}" alt="Gallery Image" class="room-img" style="height: 250px;">
+                    <div class="p-3">
+                        <h4>${img.imageType}</h4>
+                        ${img.roomId ? `<p class="text-secondary text-sm">Room ID: ${img.roomId}</p>` : ''}
+                        <button class="btn btn-sm btn-danger mt-2 w-full" onclick="deleteImage(${img.imageId})">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+document.getElementById('image-type')?.addEventListener('change', async (e) => {
+    const type = e.target.value;
+    const roomGroup = document.getElementById('image-room-select-group');
+    if (type === 'ROOM') {
+        roomGroup.style.display = 'block';
+        // fetch rooms
+        try {
+            const res = await apiRequest('/api/admin/rooms?size=100');
+            const select = document.getElementById('image-room-id');
+            select.innerHTML = '<option value="">Choose room...</option>';
+            res.data.content.forEach(r => {
+                select.innerHTML += `<option value="${r.roomId}">Room ${r.roomNumber}</option>`;
+            });
+        } catch(e) {}
+    } else {
+        roomGroup.style.display = 'none';
+    }
+});
+
+function openAddImageModal() {
+    document.getElementById('image-form').reset();
+    document.getElementById('image-room-select-group').style.display = 'none';
+    openModal('image-modal');
+}
+
+document.getElementById('image-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = document.getElementById('image-file').files[0];
+    const type = document.getElementById('image-type').value;
+    const roomId = document.getElementById('image-room-id').value;
+    
+    if (!file) {
+        showToast('Please select a file', 'danger');
+        return;
+    }
+    
+    let uploadUrl = '/api/admin/images/pg';
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    if (type === 'ROOM') {
+        if (!roomId) {
+            showToast('Please select a room', 'danger');
+            return;
+        }
+        uploadUrl = `/api/admin/images/room/${roomId}`;
+    } else {
+        formData.append('imageType', type);
+    }
+
+    try {
+        showToast('Uploading image... Please wait.', 'info');
+        const res = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${state.token}`
+            },
+            body: formData
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.message || 'Upload failed');
+        
+        showToast('Image uploaded successfully!', 'success');
+        closeModal('image-modal');
+        fetchAdminGallery();
+    } catch(e) {
+        showToast(e.message, 'danger');
+    }
+});
+
+async function deleteImage(id) {
+    if(!confirm('Delete this image?')) return;
+    try {
+        await apiRequest(`/api/admin/images/pg/${id}`, { method: 'DELETE' });
+        showToast('Image deleted', 'success');
+        fetchAdminGallery();
+    } catch(e) {
+        showToast(e.message, 'danger');
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// NEW FEATURES: CUSTOMER PROFILE EDIT
+// ─────────────────────────────────────────────────────────────────────────
+
+function openEditProfileModal(name, phone, address) {
+    document.getElementById('edit-profile-name').value = name;
+    document.getElementById('edit-profile-phone').value = phone;
+    document.getElementById('edit-profile-address').value = address || '';
+    openModal('edit-profile-modal');
+}
+
+document.getElementById('edit-profile-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        fullName: document.getElementById('edit-profile-name').value,
+        phone: document.getElementById('edit-profile-phone').value,
+        address: document.getElementById('edit-profile-address').value
+    };
+    try {
+        await apiRequest('/api/customer/profile', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Profile updated successfully!', 'success');
+        closeModal('edit-profile-modal');
+        fetchCustomerRoomInfo(); // Refresh profile card
+    } catch(e) {
+        showToast(e.message, 'danger');
+    }
+});
+
+// Intercept existing fetchCustomerRoomInfo to add Edit button
+const originalFetchCustomerRoomInfo = fetchCustomerRoomInfo;
+fetchCustomerRoomInfo = async function() {
+    try {
+        const res = await apiRequest('/api/customer/profile');
+        const profile = res.data;
+        
+        document.getElementById('customer-profile-name').textContent = profile.fullName;
+        
+        const profileContainer = document.getElementById('my-profile-container');
+        profileContainer.innerHTML = `
+            <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">${profile.fullName}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">${profile.email}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Phone</span>
+                <span class="info-value">${profile.phone}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Join Date</span>
+                <span class="info-value">${profile.joinDate}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Address</span>
+                <span class="info-value">${profile.address || 'N/A'}</span>
+            </div>
+            <div class="info-row mt-4 border-none">
+                <button class="btn btn-secondary w-full" onclick="openEditProfileModal('${escapeJs(profile.fullName)}', '${escapeJs(profile.phone)}', '${escapeJs(profile.address)}')">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+                </button>
+            </div>
+        `;
+        
+        const roomContainer = document.getElementById('my-room-details-container');
+        if (profile.roomId) {
+            roomContainer.innerHTML = `
+                <div class="info-row"><span class="info-label">Room Number</span><span class="info-value highlight-value">Room ${profile.roomNumber}</span></div>
+                <div class="info-row"><span class="info-label">Floor</span><span class="info-value">${profile.floor}</span></div>
+                <div class="info-row"><span class="info-label">Sharing Type</span><span class="info-value">${profile.sharingType.replace('_', ' ')}</span></div>
+                <div class="info-row"><span class="info-label">Agreed Rent</span><span class="info-value">Rs. ${profile.agreedRent}</span></div>
+                <div class="info-row"><span class="info-label">Check-In Date</span><span class="info-value">${profile.checkInDate}</span></div>
+            `;
+        } else {
+            roomContainer.innerHTML = `
+                <div class="room-status-highlight unavailable">
+                    <i class="fa-solid fa-hotel large-icon"></i>
+                    <p>No Active Allocation</p>
+                    <span>Please contact PG Administrator to allocate a room.</span>
+                </div>
+            `;
+        }
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// NEW FEATURES: AUTO-ASSIGN ROOM & PDF DOWNLOAD
+// ─────────────────────────────────────────────────────────────────────────
+
+// Auto-assign room
+async function suggestRoom() {
+    try {
+        const res = await apiRequest('/api/admin/allocations/suggest-room');
+        if (res.data) {
+            document.getElementById('allocation-room').value = res.data.roomId;
+            document.getElementById('allocation-rent').value = res.data.rentPerBed;
+            showToast(`Auto-assigned Room ${res.data.roomNumber}`, 'success');
+        } else {
+            showToast('No rooms available for allocation!', 'warning');
+        }
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+}
+
+// Add Auto Assign button to Allocate Room modal
+document.addEventListener('DOMContentLoaded', () => {
+    const roomSelectLabel = document.querySelector('label[for="allocation-room"]');
+    if (roomSelectLabel) {
+        roomSelectLabel.innerHTML += ` <button type="button" class="btn btn-sm btn-secondary ml-2" style="padding:2px 8px; font-size:12px;" onclick="suggestRoom()">Auto Assign</button>`;
+    }
+});
+
+// Since hooking is messy, let's just rewrite the fetchPayments function to include PDF button
+fetchPayments = async function() {
+    try {
+        const status = document.getElementById('payments-filter-status').value;
+        const search = document.getElementById('payments-search').value;
+        const url = `/api/admin/payments?status=${status}&search=${search}&size=100`;
+        const res = await apiRequest(url);
+        
+        const tbody = document.getElementById('payments-tbody');
+        tbody.innerHTML = '';
+        
+        if (res.data.content.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">No payments found.</td></tr>';
+            return;
+        }
+        
+        res.data.content.forEach(payment => {
+            const customerName = payment.allocation && payment.allocation.customer ? payment.allocation.customer.fullName : 'Unknown';
+            const billPeriod = `${payment.billingMonth} ${payment.billingYear}`;
+            
+            let actions = '';
+            if (payment.status !== 'PAID') {
+                actions = `<button class="btn btn-sm btn-success" onclick="openPayModal(${payment.paymentId}, '${escapeJs(customerName)}', '${billPeriod}', ${payment.amountDue})">Mark Paid</button>`;
+            }
+            actions += ` <a href="/api/admin/payments/${payment.paymentId}/invoice-pdf" target="_blank" class="btn btn-sm btn-secondary"><i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Invoice</a>`;
+            if (payment.status === 'PAID') {
+                actions += ` <a href="/api/admin/payments/${payment.paymentId}/receipt-pdf" target="_blank" class="btn btn-sm btn-success"><i class="fa-solid fa-file-pdf"></i> Receipt</a>`;
+            }
+            
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${escapeHtml(customerName)}</strong></td>
+                    <td>${billPeriod}</td>
+                    <td>Rs. ${payment.amountDue}</td>
+                    <td>${getPaymentStatusBadge(payment.status)}</td>
+                    <td>${payment.paymentDate || '-'}</td>
+                    <td>${payment.paymentMethod || '-'}</td>
+                    <td>${actions}</td>
+                </tr>
+            `;
+        });
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+};
+
+fetchCustomerPayments = async function() {
+    try {
+        const res = await apiRequest('/api/customer/payments');
+        const tbody = document.getElementById('my-payments-tbody');
+        tbody.innerHTML = '';
+        
+        if (res.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No payment history.</td></tr>';
+            return;
+        }
+        
+        res.data.forEach(payment => {
+            const billPeriod = `${payment.billingMonth} ${payment.billingYear}`;
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${billPeriod}</strong></td>
+                    <td>Rs. ${payment.amountDue}</td>
+                    <td>${getPaymentStatusBadge(payment.status)}</td>
+                    <td>${payment.paymentDate || '-'}</td>
+                    <td>
+                        ${payment.paymentMethod || '-'}
+                        <a href="/api/customer/payments/${payment.paymentId}/receipt-pdf" target="_blank" class="btn btn-sm btn-secondary ml-2"><i class="fa-solid fa-download"></i> PDF</a>
+                    </td>
+                </tr>
+            `;
+        });
+    } catch (e) {
+        showToast(e.message, 'danger');
+    }
+};
+
+// Also hook into switchAdminTab/switchCustomerTab to fetch new data
+const originalSwitchAdminTab = switchAdminTab;
+switchAdminTab = function(tabId) {
+    originalSwitchAdminTab(tabId);
+    if (tabId === 'admin-food') fetchAdminFood();
+    if (tabId === 'admin-images') fetchAdminGallery();
+};
+
+const originalSwitchCustomerTab = switchCustomerTab;
+switchCustomerTab = function(tabId) {
+    originalSwitchCustomerTab(tabId);
+    if (tabId === 'customer-food') fetchCustomerFood();
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// FORGOT PASSWORD / OTP WORKFLOW
+// ─────────────────────────────────────────────────────────────────────────
+function openForgotPasswordModal(e) {
+    if (e) e.preventDefault();
+    
+    // Reset forms
+    document.getElementById('forgot-password-step1-form').reset();
+    document.getElementById('forgot-password-step2-form').reset();
+    
+    showForgotPasswordStep1();
+    openModal('forgot-password-modal');
+}
+
+function closeForgotPasswordModal() {
+    closeModal('forgot-password-modal');
+}
+
+function showForgotPasswordStep1() {
+    document.getElementById('forgot-password-title').innerText = 'Reset Password';
+    document.getElementById('forgot-password-step1-form').style.display = 'block';
+    document.getElementById('forgot-password-step2-form').style.display = 'none';
+}
+
+function showForgotPasswordStep2(email) {
+    document.getElementById('forgot-password-title').innerText = 'Verify OTP & Reset';
+    document.getElementById('forgot-password-step1-form').style.display = 'none';
+    document.getElementById('forgot-password-step2-form').style.display = 'block';
+    if (email) {
+        document.getElementById('reset-email').value = email;
+    }
+}
+
+// Step 1 Form Handler: Request OTP
+document.getElementById('forgot-password-step1-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('forgot-email').value.trim();
+    const submitBtn = document.getElementById('btn-send-otp');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+    
+    try {
+        await apiRequest(`/api/auth/forgot-password?email=${encodeURIComponent(email)}`, {
+            method: 'POST'
+        });
+        showToast('OTP sent successfully. Please check your email.', 'success');
+        showForgotPasswordStep2(email);
+    } catch (err) {
+        showToast(err.message || 'Failed to send OTP. Is the email correct?', 'danger');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+// Step 2 Form Handler: Reset Password
+document.getElementById('forgot-password-step2-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('reset-email').value.trim();
+    const otp = document.getElementById('reset-otp').value.trim();
+    const newPassword = document.getElementById('reset-password').value;
+    const confirmPassword = document.getElementById('reset-password-confirm').value;
+    
+    if (newPassword !== confirmPassword) {
+        showToast('Passwords do not match', 'danger');
+        return;
+    }
+    
+    const submitBtn = document.getElementById('btn-reset-pass');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Resetting...';
+    
+    try {
+        await apiRequest('/api/auth/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ email, otp, newPassword })
+        });
+        showToast('Password reset successfully. You can now login.', 'success');
+        closeForgotPasswordModal();
+        
+        // Pre-fill username field in login screen
+        document.getElementById('username').value = email;
+    } catch (err) {
+        showToast(err.message || 'Failed to reset password. Please check OTP code.', 'danger');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+// Auto-check URL query parameters on load for email + otp
+document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const email = params.get('email');
+    const otp = params.get('otp');
+    
+    if (email && otp) {
+        // Clear query parameters from address bar to keep it clean
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({ path: newUrl }, '', newUrl);
+        
+        // Open the reset modal and show Step 2 immediately
+        openForgotPasswordModal();
+        showForgotPasswordStep2(email);
+        document.getElementById('reset-otp').value = otp;
     }
 });

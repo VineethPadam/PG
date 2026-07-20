@@ -10,7 +10,9 @@ import com.example.pgmanagement.pg.exception.DuplicateResourceException;
 import com.example.pgmanagement.pg.exception.ResourceNotFoundException;
 import com.example.pgmanagement.pg.repository.CustomerRepository;
 import com.example.pgmanagement.pg.repository.PaymentRepository;
+import com.example.pgmanagement.pg.service.EmailService;
 import com.example.pgmanagement.pg.service.PaymentService;
+import com.example.pgmanagement.pg.service.PdfService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,13 +29,19 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final CustomerRepository customerRepository;
     private final ModelMapper modelMapper;
+    private final EmailService emailService;
+    private final PdfService pdfService;
 
     public PaymentServiceImpl(PaymentRepository paymentRepository,
                               CustomerRepository customerRepository,
-                              ModelMapper modelMapper) {
+                              ModelMapper modelMapper,
+                              EmailService emailService,
+                              PdfService pdfService) {
         this.paymentRepository = paymentRepository;
         this.customerRepository = customerRepository;
         this.modelMapper = modelMapper;
+        this.emailService = emailService;
+        this.pdfService = pdfService;
     }
 
     @Override
@@ -43,7 +51,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + paymentRequestDto.getCustomerId()));
 
         // Check if a record already exists for the same month & year to avoid double billing
-        paymentRepository.findByCustomerCustomerIdAndPaymentMonthAndPaymentYear(
+        paymentRepository.findFirstByCustomerCustomerIdAndPaymentMonthAndPaymentYear(
                 paymentRequestDto.getCustomerId(),
                 paymentRequestDto.getPaymentMonth(),
                 paymentRequestDto.getPaymentYear()
@@ -62,6 +70,19 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setPaymentStatus(paymentRequestDto.getPaymentStatus());
 
         Payment savedPayment = paymentRepository.save(payment);
+        
+        try {
+            if (savedPayment.getPaymentStatus() == PaymentStatus.PAID) {
+                byte[] pdfBytes = pdfService.generateReceiptPdf(savedPayment);
+                emailService.sendPaymentReceiptEmail(savedPayment, pdfBytes);
+            } else {
+                emailService.sendInvoiceEmail(savedPayment);
+            }
+        } catch (Exception e) {
+            // Log error, don't block payment creation
+            System.err.println("Failed to send email: " + e.getMessage());
+        }
+        
         return convertToResponseDto(savedPayment);
     }
 
@@ -81,6 +102,17 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         Payment updatedPayment = paymentRepository.save(payment);
+        
+        if (status == PaymentStatus.PAID) {
+            try {
+                byte[] pdfBytes = pdfService.generateReceiptPdf(updatedPayment);
+                emailService.sendPaymentReceiptEmail(updatedPayment, pdfBytes);
+            } catch (Exception e) {
+                // Log error
+                System.err.println("Failed to send receipt email: " + e.getMessage());
+            }
+        }
+        
         return convertToResponseDto(updatedPayment);
     }
 

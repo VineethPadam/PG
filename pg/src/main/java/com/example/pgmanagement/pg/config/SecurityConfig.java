@@ -52,11 +52,12 @@ public class SecurityConfig {
                 // 2. Define URL-level authorization rules
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints — no authentication required
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/public/**").permitAll()
 
                         // Static frontend resources — allow without auth
-                        .requestMatchers("/", "/index.html", "/index.css", "/app.js",
-                                "/favicon.ico", "/**.png", "/**.jpg", "/**.svg").permitAll()
+                        .requestMatchers("/", "/index.html", "/index.css", "/landing.css", "/app.js",
+                                "/favicon.ico", "/**.png", "/**.jpg", "/**.svg",
+                                "/images/**", "/uploads/**").permitAll()
 
                         // Admin-only endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

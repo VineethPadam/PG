@@ -316,16 +316,22 @@ input:focus, select:focus, textarea:focus {
    1. LOGIN COMPONENT
    ───────────────────────────────────────────────────────────────────────── */
 #login-container {
-    width: 100%;
+    width: 90%;
     max-width: 420px;
-    margin: 10vh auto;
     padding: 2.5rem;
     display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     animation: fadeIn var(--transition-normal) forwards;
+    z-index: 1000;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    flex-direction: column;
 }
 
 #login-container.active {
-    display: block;
+    display: flex;
 }
 
 .login-header {

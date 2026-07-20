@@ -46,12 +46,15 @@ public class Room {
     @Column(name = "status", nullable = false, length = 30)
     private RoomStatus status;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     // ───────────────────────── Constructors ─────────────────────────
 
     public Room() {
     }
 
-    public Room(Long roomId, String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status) {
+    public Room(Long roomId, String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status, String imageUrl) {
         this.roomId = roomId;
         this.roomNumber = roomNumber;
         this.floor = floor;
@@ -59,15 +62,17 @@ public class Room {
         this.totalBeds = totalBeds;
         this.monthlyRent = monthlyRent;
         this.status = status;
+        this.imageUrl = imageUrl;
     }
 
-    public Room(String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status) {
+    public Room(String roomNumber, Integer floor, SharingType sharingType, Integer totalBeds, Double monthlyRent, RoomStatus status, String imageUrl) {
         this.roomNumber = roomNumber;
         this.floor = floor;
         this.sharingType = sharingType;
         this.totalBeds = totalBeds;
         this.monthlyRent = monthlyRent;
         this.status = status;
+        this.imageUrl = imageUrl;
     }
 
     // ───────────────────────── Getters & Setters ─────────────────────────
@@ -126,6 +131,14 @@ public class Room {
 
     public void setStatus(RoomStatus status) {
         this.status = status;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     // ───────────────────────── equals, hashCode, toString ─────────────────────────
